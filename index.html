@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WG KPI Platform Proposals</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: hero + 3 steps (info card → KPI card grid → results table), sticky progress bar at bottom */
+  --bg:#f3f8f6; --surface:#ffffff; --ink:#17302a; --muted:#64786f; --line:#e2ebe7; --soft:#eef6f2;
+  --accent:#0e8a74; --accent-soft:#dff3ed; --gold:#c99a1c; --gold-soft:#fdf5df;
+  --ok:#17834f; --ok-bg:#e1f4e9; --warn:#a46a00; --warn-bg:#fdf0d6; --bad:#c0362c; --bad-bg:#fde7e5;
+  --shadow:0 1px 2px rgba(23,48,42,.05),0 6px 20px rgba(23,48,42,.06);
+  --font:"Be Vietnam Pro",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1714; --surface:#15211d; --ink:#e6efeb; --muted:#93a9a0; --line:#25352f; --soft:#1a2924;
+  --accent:#4fc7ad; --accent-soft:#163a31; --gold:#e3b94a; --gold-soft:#2e2713;
+  --ok:#6ad49c; --ok-bg:#15301f; --warn:#f0c062; --warn-bg:#33280f; --bad:#f28b82; --bad-bg:#3a1a18;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e1714; --surface:#15211d; --ink:#e6efeb; --muted:#93a9a0; --line:#25352f; --soft:#1a2924;
+  --accent:#4fc7ad; --accent-soft:#163a31; --gold:#e3b94a; --gold-soft:#2e2713;
+  --ok:#6ad49c; --ok-bg:#15301f; --warn:#f0c062; --warn-bg:#33280f; --bad:#f28b82; --bad-bg:#3a1a18;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font)}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 120px}
+a{color:var(--accent)}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* hero */
+.hero{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start;padding:8px 0 4px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:28px;line-height:1.2;font-weight:800;margin:6px 0 8px;text-wrap:balance;max-width:24ch}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+.lang{display:inline-flex;background:var(--surface);border-radius:999px;padding:3px;box-shadow:var(--shadow)}
+.lang button{border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.step{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border-radius:999px;padding:5px 14px 5px 5px;font-size:13px;font-weight:500;box-shadow:var(--shadow)}
+.step b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px}
+
+/* sections */
+section{margin-top:28px}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+h2{font-size:19px;font-weight:700;margin:0;display:flex;align-items:center;gap:10px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--accent);color:#fff;font-size:14px}
+.hint{font-size:13px;color:var(--muted)}
+.panel{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:20px}
+
+/* info form */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:18px}.form .wide{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.field>.lbl{font-size:13px;font-weight:600}
+.req{color:var(--bad)}
+input[type=text]{font:14px var(--font);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+input[type=text]::placeholder{color:var(--muted)}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);font-size:14px;font-weight:600;padding:6px 18px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:500;padding:5px 12px;border-radius:999px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.add{border-style:dashed;color:var(--accent)}
+.addrow{display:flex;gap:6px;margin-top:6px}
+.addrow input{max-width:200px}
+
+/* KPI cards */
+.progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.meter{width:140px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s}
+.grid{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:12px;border:1.5px solid transparent}
+.card.done{border-color:var(--accent-soft)}
+.ctop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.kno{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.04em}
+.kname{font-size:16px;font-weight:700;margin:2px 0 0;line-height:1.3}
+.check{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--muted);font-size:14px}
+.card.done .check{background:var(--accent);color:#fff}
+.what{font-size:13.5px;color:var(--muted);margin:0}
+.row{display:flex;flex-direction:column;gap:6px}
+.rl{font-size:12px;font-weight:600;color:var(--muted)}
+.pl{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--soft)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.chip[aria-pressed="true"] .dot{box-shadow:0 0 0 2px #fff}
+.flag{font-size:12.5px;background:var(--warn-bg);color:var(--warn);padding:6px 10px;border-radius:8px}
+.mini{font-size:12.5px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.card input[type=text]{font-size:13px;padding:7px 10px}
+
+/* bottom bar */
+.dock{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.dock .in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.btn{font-size:14px;font-weight:600;padding:10px 20px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{font-size:13.5px}.msg.err{color:var(--bad)}.msg.good{color:var(--ok)}
+
+/* results */
+.tablewrap{overflow-x:auto;background:var(--surface);border-radius:16px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;font-weight:600;color:var(--muted);background:var(--soft);white-space:nowrap}
+th .sub{font-weight:400}
+td.k{font-weight:600;min-width:170px}
+td.k small{display:block;font-size:11.5px;color:var(--gold);font-weight:700}
+td.c{min-width:210px}
+.who{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.rev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rev select,.rev input{font:12.5px var(--font);padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+.empty{padding:32px;text-align:center;color:var(--muted)}
+.plist{display:flex;flex-wrap:wrap;gap:5px}
+@media (max-width:820px){.form{grid-template-columns:1fr}h1{font-size:23px}.hero{padding:20px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.card{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:start;padding:18px 20px}
+.card .left{display:flex;flex-direction:column;gap:4px}
+.card .right{display:flex;flex-direction:column;gap:10px}
+.basetxt{font-size:13.5px;color:var(--muted)}
+.basetxt b{color:var(--ink);font-weight:600}
+.chip{font-size:14px;padding:8px 16px}
+.chip.keep{border-color:var(--accent);color:var(--accent)}
+.chip.keep[aria-pressed="true"]{color:#fff}
+.opt{font-size:13px}
+.opt summary{cursor:pointer;color:var(--accent);font-weight:500;list-style:none}
+.opt summary::-webkit-details-marker{display:none}
+.opt[open] summary{margin-bottom:8px}
+.opt .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:820px){.card{grid-template-columns:1fr;gap:12px}.opt .two{grid-template-columns:1fr}}
+.needtag{align-self:flex-start;margin-top:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--warn-bg);color:var(--warn)}
+.needtag.met{background:var(--ok-bg);color:var(--ok)}
+
+[hidden]{display:none!important}
+.card{align-items:stretch!important}
+.waiting{font-size:13.5px;color:var(--muted);line-height:36px;font-style:italic}
+.empty-state{background:var(--surface);border:1.5px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted);font-size:15px}
+.card{display:flex;flex-direction:column;gap:14px;padding:18px 20px}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.status{font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.status.ok{background:var(--ok-bg);color:var(--ok)}
+.slots{display:flex;flex-direction:column;gap:8px}
+.slothead,.slot{display:grid;grid-template-columns:150px 26px minmax(0,1fr);gap:10px;align-items:start}
+.slothead{font-size:12px;font-weight:600;color:var(--muted);padding:0 12px}
+.slot{background:var(--soft);border-radius:12px;padding:12px}
+.basebadge{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);min-width:110px}
+.arrow{color:var(--accent);font-size:20px;line-height:36px;text-align:center;font-weight:700}
+.slot .chip{font-size:13.5px;padding:7px 14px}
+.chip.other{border-style:dashed}
+.otherbox{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
+.otherbox label{font-size:12px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.otherbox input{background:var(--surface)}
+.notebox summary{font-size:13px;color:var(--accent);cursor:pointer;font-weight:500}
+.notebox input{margin-top:8px}
+.map{font-size:13px;line-height:1.7}
+.map b{font-weight:600}
+@media (max-width:760px){.slothead{display:none}.slot{grid-template-columns:1fr}.arrow{display:none}.basebadge{justify-content:flex-start}.otherbox{grid-template-columns:1fr}}
+.status.chg{background:var(--gold-soft);color:var(--gold)}
+.status.keep{background:var(--soft);color:var(--muted)}
+.card.changed{border-color:var(--gold)}
+.slot.changed{background:var(--gold-soft)}
+.reasonbox{margin-top:10px;display:grid;gap:8px}
+.reasonbox label{font-size:12.5px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.reasonbox input{background:var(--surface)}
+.banner{background:var(--accent-soft);border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:14px}
+.map .chg{color:var(--gold);font-weight:600}
+.tabs{display:flex;gap:6px;margin:18px 0 0;border-bottom:1px solid var(--line)}
+.tab{border:0;background:transparent;font-size:15px;font-weight:600;color:var(--muted);padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+input[type=password]{font:14px var(--font);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;flex:1}
+.acard{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ahead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.ahead b{font-size:16px}
+.arow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1.2fr);gap:14px;padding:12px;border-radius:12px;background:var(--gold-soft);align-items:start}
+.arow .kname{font-size:14.5px}
+.arow select,.arow input{font:13.5px var(--font);padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
+.arow .ctrl{display:flex;flex-direction:column;gap:6px}
+.kept{font-size:13px;color:var(--muted)}
+.afoot{display:flex;justify-content:flex-end;gap:10px;align-items:center}
+@media (max-width:760px){.arow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <div>
+    <h1 data-i="title"></h1>
+    <p class="lead" data-i="lead"></p>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div>
+</div>
+
+<nav class="tabs" role="tablist"><button type="button" class="tab" data-view="form" data-i="tabForm"></button><button type="button" class="tab" data-view="audit" data-i="tabAudit"></button></nav>
+
+<div id="view-form">
+<section>
+  <div class="sh"><h2><span class="n">1</span><span data-i="h1"></span></h2></div>
+  <div class="panel form">
+    <div class="field"><label for="who"><span data-i="fullName"></span> <span class="req">*</span></label><input type="text" id="who" autocomplete="name"></div>
+    <div class="field"><span class="lbl"><span data-i="position"></span> <span class="req">*</span></span><div class="seg" id="role"><button type="button" data-v="BD">BD</button><button type="button" data-v="CM">CM</button></div></div>
+    <div class="field wide"><span class="lbl"><span data-i="country"></span> <span class="req">*</span> <span class="hint" data-i="multi" style="font-weight:400"></span></span>
+      <div class="chips" id="mk"></div>
+      <div class="addrow"><input type="text" id="newMk" aria-label="Country"><button class="chip add" id="addMk" type="button" data-i="add"></button></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><h2><span class="n">2</span><span id="h2"></span></h2>
+    <div class="progress" id="progWrap"><span id="progTxt"></span><span class="meter"><i id="prog"></i></span></div></div>
+  <div class="grid" id="cards"></div>
+</section>
+
+<section>
+  <div class="sh"><h2><span class="n">3</span><span data-i="h3"></span></h2>
+    <button class="btn ghost" id="tsv" type="button" data-i="copyExcel"></button></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px"><div class="chips" id="rmk"></div><span class="hint"><span id="rnote"></span> <button type="button" class="mini" id="reload"></button></span></div>
+  <div class="tablewrap"><table><thead id="rhead"></thead><tbody id="rbody"></tbody></table></div>
+  <p class="msg" id="rmsg" role="status"></p>
+</section>
+</div>
+
+<div id="view-audit" hidden>
+  <section id="gate">
+    <div class="panel" style="max-width:460px">
+      <h2 style="margin-bottom:6px" data-i="gateTitle"></h2>
+      <p class="hint" data-i="gateHint" style="margin:0 0 12px"></p>
+      <div style="display:flex;gap:8px"><input type="password" id="code" autocomplete="off" aria-label="Audit code"><button class="btn" id="unlock" type="button" data-i="unlock"></button></div>
+      <p class="msg" id="gmsg" role="status"></p>
+    </div>
+  </section>
+  <section id="audit" hidden>
+    <div class="sh"><h2 data-i="auditTitle"></h2><div style="display:flex;gap:8px;align-items:center"><span class="hint" id="aCount"></span><button class="btn ghost" id="aReload" type="button" data-i="refresh"></button><button class="btn ghost" id="lock" type="button" data-i="lockBtn"></button></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:14px">
+      <div class="field"><span class="lbl" data-i="fStatus"></span><div class="chips" id="aStatus"></div></div>
+      <div class="field"><span class="lbl" data-i="country"></span><div class="chips" id="aCountry"></div></div>
+    </div>
+    <div class="grid" id="aList"></div>
+  </section>
+</div>
+
+<div class="dock" id="dock"><div class="in">
+  <span class="msg" id="msg" role="status"></span>
+  <div style="display:flex;gap:10px;margin-left:auto">
+    <button class="btn ghost" id="copy" type="button" data-i="copyText"></button>
+    <button class="btn" id="submit" type="button" data-i="submit"></button>
+  </div>
+</div></div>
+
+<script>
+/* Paste the Google Apps Script Web app URL (ends with /exec) here */
+const API_URL="https://script.google.com/macros/s/AKfycbwTIuU1P4OQWkID8QzVuiJFdCTalHzowIdAeLj7E3M6CPINwkeWuZMJoAy8pZEBVS7iTQ/exec";
+
+const COUNTRIES=["Turkey","Uzbekistan","Iran","Egypt","Cambodia","Malaysia","Indonesia","Mongolia","Yemen","Ethiopia","Sri Lanka","China","Brazil","Syria","Pakistan"];
+const T={
+vi:{tabForm:"Gửi đề xuất",tabAudit:"Audit duyệt",gateTitle:"Khu vực Audit",gateHint:"Nhập mã Audit để xem và duyệt các đề xuất.",unlock:"Mở",lockBtn:"Thoát",badCode:"Mã không đúng.",auditTitle:"Duyệt đề xuất đổi nền tảng",fStatus:"Trạng thái",stPending:"Chờ duyệt",stAll:"Tất cả",aCount:n=>`${n} KPI chờ duyệt`,keptList:l=>`Giữ nền tảng gốc: KPI ${l}`,saveBtn:"Lưu kết quả",savedN:n=>`Đã lưu ${n} dòng.`,noPending:"Không có đề xuất nào cần duyệt.",resultLbl:"Kết quả",title:"Đề xuất nền tảng triển khai KPI Marketing theo thị trường",
+ lead:"Mặc định các KPI giữ nền tảng gốc của WG. Chỉ đề xuất đổi khi nền tảng gốc không phù hợp với thị trường của bạn, và ghi rõ lý do. Audit sẽ xét duyệt từng đề xuất.",
+ h1:"Thông tin của bạn",fullName:"Họ và tên",namePh:"VD: Nguyễn Văn A",position:"Vị trí",country:"Quốc gia phụ trách",multi:"(chọn được nhiều nước)",countryPh:"Quốc gia khác",add:"+ Thêm",
+ h2:"Nền tảng cho từng KPI",banner:c=>`Đề xuất này áp dụng cho: ${c}. Muốn đề xuất khác nhau cho từng nước thì gửi riêng từng lần.`,needC:"Chọn quốc gia ở Bước 1 để bắt đầu.",
+ prog:n=>`Đề xuất đổi: ${n} KPI`,colBase:"Nền tảng gốc (WG)",colPick:"Dùng nền tảng nào?",keep:b=>`Giữ ${b}`,other:"Khác…",
+ otherName:"Tên nền tảng",otherNamePh:"VD: Viber",why:b=>`Lý do đổi: nền tảng mới tương đương ${b} ở điểm nào?`,whyPh:b=>`VD: Thị trường không dùng ${b}; khách hàng dùng nền tảng này để nhắn tin/đăng ảnh, video giống ${b}`,
+ stKeep:"Giữ nền tảng gốc",stChg:"Đề xuất đổi",noteAdd:"+ Ghi chú (không bắt buộc)",notePh:"Link group/tài khoản hoặc ghi chú khác",
+ submit:"Gửi",copyText:"Copy",h3:"Kết quả",all:"Tất cả",copyExcel:"Copy sang Excel",comment:"Nhận xét",
+ needName:"Vui lòng nhập họ và tên.",needRole:"Vui lòng chọn vị trí BD hoặc CM.",needCountry:"Vui lòng chọn ít nhất 1 quốc gia.",
+ errWhy:l=>`Đổi nền tảng thì phải ghi lý do (KPI ${l}).`,errOther:l=>`Chọn “Khác” thì phải ghi tên nền tảng (KPI ${l}).`,errDup:l=>`KPI ${l} cần 2 nền tảng khác nhau.`,
+ noDb:"Trang chưa được kết nối nơi lưu. Bấm “Copy” rồi nhắn cho Audit.",sending:"Đang gửi…",sent:"Đã gửi. Cảm ơn bạn!",
+ sendErr:"Chưa gửi được, vui lòng thử lại. Nếu vẫn lỗi, bấm “Copy” rồi nhắn cho Audit.",auditNote:"Audit duyệt trong Google Sheet. Kết quả cập nhật khi tải lại.",refresh:"Tải lại",
+ copied:"Đã copy.",copyErr:"Trình duyệt chặn copy. Hãy bôi đen và copy thủ công.",none:"Chưa có đề xuất nào được gửi.",loading:"Đang tải…",loadErr:"Không tải được kết quả.",
+ dec:{"":"Chờ duyệt",approved:"Duyệt đổi",info:"Cần bổ sung",rejected:"Không duyệt – giữ gốc",nochange:"Giữ gốc"},thKpi:"KPI",
+ cols:["Quốc gia","Họ và tên","Vị trí","Ngày gửi","KPI","Nền tảng gốc","Đề xuất đổi?","Nền tảng đề xuất","Gốc → Đề xuất","Lý do","Ghi chú","Kết quả duyệt","Nhận xét của Audit"],
+ kpi:{offtrade:["KPI Off Trade","Video phân tích thị trường"],telegram:["KPI Telegram","Nhắn tin trong group"],slogan:["KPI Slogan","Video đọc slogan"],
+  tb_company:["KPI Teambuilding – Công ty tổ chức","Ảnh hoạt động team"],tb_leader:["KPI Teambuilding – Leader tổ chức","Ảnh hoạt động team"],airdrop:["KPI Airdrop","Chia sẻ livestream"],
+  cultural:["KPI Văn hóa (Cultural)","Chia sẻ bài viết về WG"],content:["KPI Content","2 video/tuần: tài chính hoặc nội dung bất kỳ"],tiktok:["KPI TikTok","Video ngắn"]}},
+en:{tabForm:"Submit proposal",tabAudit:"Audit review",gateTitle:"Audit area",gateHint:"Enter the Audit code to view and review proposals.",unlock:"Open",lockBtn:"Sign out",badCode:"Wrong code.",auditTitle:"Review platform change proposals",fStatus:"Status",stPending:"Pending",stAll:"All",aCount:n=>`${n} KPI(s) pending`,keptList:l=>`Baseline kept: KPI ${l}`,saveBtn:"Save results",savedN:n=>`Saved ${n} row(s).`,noPending:"Nothing to review.",resultLbl:"Result",title:"Marketing KPI Platform Proposal by Market",
+ lead:"By default every KPI keeps its WG baseline platform. Propose a change only if the baseline does not fit your market, and explain why. Audit reviews each proposal.",
+ h1:"Your details",fullName:"Full name",namePh:"e.g. John Smith",position:"Position",country:"Countries you cover",multi:"(choose one or more)",countryPh:"Other country",add:"+ Add",
+ h2:"Platform for each KPI",banner:c=>`This proposal applies to: ${c}. Submit separately if each country needs a different proposal.`,needC:"Choose a country in Step 1 to start.",
+ prog:n=>`Changes proposed: ${n} KPI(s)`,colBase:"Baseline platform (WG)",colPick:"Which platform?",keep:b=>`Keep ${b}`,other:"Other…",
+ otherName:"Platform name",otherNamePh:"e.g. Viber",why:b=>`Reason: how is the new platform equivalent to ${b}?`,whyPh:b=>`e.g. ${b} is not used here; customers use this platform for messaging/photo/video posts like ${b}`,
+ stKeep:"Keep baseline",stChg:"Change proposed",noteAdd:"+ Note (optional)",notePh:"Group/account link or other note",
+ submit:"Submit",copyText:"Copy",h3:"Results",all:"All",copyExcel:"Copy to Excel",comment:"Comment",
+ needName:"Please enter your full name.",needRole:"Please choose your position: BD or CM.",needCountry:"Please choose at least one country.",
+ errWhy:l=>`A reason is required for each change (KPI ${l}).`,errOther:l=>`For “Other”, enter the platform name (KPI ${l}).`,errDup:l=>`KPI ${l} needs 2 different platforms.`,
+ noDb:"Storage is not connected yet. Click “Copy” and message it to Audit.",sending:"Submitting…",sent:"Submitted. Thank you!",
+ sendErr:"Could not submit, please try again. If it still fails, click “Copy” and message it to Audit.",auditNote:"Audit reviews in Google Sheet. Results update on reload.",refresh:"Reload",
+ copied:"Copied.",copyErr:"Copy was blocked. Select and copy manually.",none:"No proposals submitted yet.",loading:"Loading…",loadErr:"Could not load results.",
+ dec:{"":"Pending",approved:"Change approved",info:"More info needed",rejected:"Not approved – keep baseline",nochange:"Baseline kept"},thKpi:"KPI",
+ cols:["Country","Full name","Position","Submitted","KPI","Baseline platform","Change proposed?","Proposed platform","Baseline → Proposed","Reason","Note","Review result","Audit comment"],
+ kpi:{offtrade:["KPI Off Trade","Market-analysis videos"],telegram:["KPI Telegram","Messages in the group"],slogan:["KPI Slogan","Slogan video"],
+  tb_company:["KPI Teambuilding – Company-organized","Team activity photos"],tb_leader:["KPI Teambuilding – Leader-organized","Team activity photos"],airdrop:["KPI Airdrop","Share livestreams"],
+  cultural:["KPI Cultural","Share WG articles"],content:["KPI Content","2 videos/week: finance or any topic"],tiktok:["KPI TikTok","Short videos"]}}
+};
+const KPIS=[
+ {id:"offtrade",no:1,base:["TikTok","Facebook"]},{id:"telegram",no:2,base:["Telegram"]},{id:"slogan",no:3,base:["Telegram"]},
+ {id:"tb_company",no:4,base:["Zalo","Facebook"]},{id:"tb_leader",no:5,base:["Zalo"]},{id:"airdrop",no:6,base:["Zalo","Facebook"]},
+ {id:"cultural",no:7,base:["Zalo","Facebook"]},{id:"content",no:8,base:["Zalo","Facebook"]},{id:"tiktok",no:9,base:["TikTok"]}
+];
+const GENERIC=["Facebook","TikTok","Instagram","YouTube","Telegram","WhatsApp"];
+const EXTRA={Iran:["Rubika","Eitaa","Aparat"],China:["WeChat","Douyin","Weibo"]};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clean=v=>String(v||"").trim().replace(/\s+/g," ").replace(/^./,c=>c.toUpperCase()).slice(0,40);
+let lang="vi";try{lang=localStorage.getItem("wgLang")||"vi";}catch(e){}
+const t=()=>T[lang];
+const kn=k=>t().kpi[k.id][0],kw=k=>t().kpi[k.id][1];
+let draft={who:"",role:"",countries:[],custom:[],kpis:{},v:6};
+let subs=[],rFilter="All",loaded=false;
+
+function save(){try{localStorage.setItem("wgPlat6",JSON.stringify(draft));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("wgPlat6")||"null");if(d&&d.kpis)draft=Object.assign(draft,d);}catch(e){}}
+function allCountries(){const s=new Set([...COUNTRIES,...(draft.custom||[])]);subs.forEach(x=>x.country&&s.add(String(x.country)));return [...s];}
+function entry(k){let e=draft.kpis[k.id];if(!e||!Array.isArray(e.slots)||e.slots.length!==k.base.length)e=draft.kpis[k.id]={slots:k.base.map(()=>({pick:"__keep",other:"",reason:""})),note:""};return e;}
+function resolve(sl,b){return sl.pick==="__keep"?b:sl.pick==="__other"?String(sl.other||"").trim():sl.pick;}
+const changed=sl=>sl.pick!=="__keep";
+function check(k){const e=entry(k);
+  if(e.slots.some(sl=>sl.pick==="__other"&&!String(sl.other).trim()))return "other";
+  if(e.slots.some(sl=>changed(sl)&&!String(sl.reason).trim()))return "why";
+  const r=e.slots.map((sl,i)=>resolve(sl,k.base[i]).toLowerCase());if(new Set(r).size<r.length)return "dup";
+  return "";}
+function setMsg(el,c,x){el.className="msg "+c;el.textContent=x;}
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=t()[el.dataset.i];});
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  $("#who").placeholder=t().namePh;$("#newMk").placeholder=t().countryPh;
+  render();renderReview();if(typeof renderAudit==="function")renderAudit();
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;try{localStorage.setItem("wgLang",lang);}catch(e){}applyLang();}));
+
+function renderInfo(){
+  $("#mk").innerHTML=allCountries().map(m=>{const on=draft.countries.includes(m);return `<button type="button" class="chip" data-v="${esc(m)}" aria-pressed="${on}">${on?"✓ ":""}${esc(m)}</button>`;}).join("");
+  document.querySelectorAll("#role button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===draft.role));
+}
+$("#mk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
+  draft.countries=draft.countries.includes(v)?draft.countries.filter(x=>x!==v):[...draft.countries,v];save();render();});
+$("#role").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;draft.role=b.dataset.v;save();renderInfo();});
+$("#who").addEventListener("input",e=>{draft.who=e.target.value;save();});
+const addCountry=()=>{const v=clean($("#newMk").value);if(!v)return;if(!allCountries().includes(v))draft.custom=[...(draft.custom||[]),v];
+  if(!draft.countries.includes(v))draft.countries.push(v);$("#newMk").value="";save();render();};
+$("#addMk").addEventListener("click",addCountry);
+$("#newMk").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCountry();}});
+
+function render(){
+  renderInfo();
+  const cs=draft.countries;$("#h2").textContent=t().h2;
+  const box=$("#cards");box.innerHTML="";
+  $("#progWrap").hidden=!cs.length;
+  if(cs.length){const bn=document.createElement("div");bn.className="banner";bn.textContent=t().banner(cs.join(", "));box.appendChild(bn);}
+  let nChg=0;
+  const extra=[...new Set(cs.flatMap(c=>EXTRA[c]||[]))];
+  KPIS.forEach(k=>{
+    const e=entry(k);const anyChg=e.slots.some(changed);if(anyChg)nChg++;
+    const el=document.createElement("article");el.className="card"+(anyChg?" changed":"");
+    const slotHtml=k.base.map((b,i)=>{const sl=e.slots[i];
+      if(!cs.length)return `<div class="slot"><span class="basebadge">${esc(b)}</span><span class="arrow" aria-hidden="true">→</span><span class="waiting">${esc(t().needC)}</span></div>`;
+      const opts=GENERIC.concat(extra).filter(o=>o!==b);
+      const btn=(v,label,cls)=>`<button type="button" class="chip ${cls||""}" data-slot="${i}" data-v="${esc(v)}" aria-pressed="${sl.pick===v}">${sl.pick===v?"✓ ":""}${esc(label)}</button>`;
+      return `<div class="slot ${changed(sl)?"changed":""}"><span class="basebadge">${esc(b)}</span><span class="arrow" aria-hidden="true">→</span><div>
+        <div class="chips">${btn("__keep",t().keep(b),"keep")}${opts.map(o=>btn(o,o)).join("")}${btn("__other",t().other,"other")}</div>
+        ${changed(sl)?`<div class="reasonbox">
+          ${sl.pick==="__other"?`<label>${esc(t().otherName)} *<input type="text" data-oname="${i}" placeholder="${esc(t().otherNamePh)}" value="${esc(sl.other)}"></label>`:""}
+          <label>${esc(t().why(b))} *<input type="text" data-why="${i}" placeholder="${esc(t().whyPh(b))}" value="${esc(sl.reason)}"></label></div>`:""}
+      </div></div>`;}).join("");
+    el.innerHTML=`<div class="ctop"><div><div class="kno">KPI ${k.no}</div><h3 class="kname">${esc(kn(k))}</h3></div>
+        ${cs.length?`<span class="status ${anyChg?"chg":"keep"}">${esc(anyChg?t().stChg:t().stKeep)}</span>`:""}</div>
+      <div class="slots"><div class="slothead"><span>${esc(t().colBase)}</span><span></span><span>${cs.length?esc(t().colPick):""}</span></div>${slotHtml}</div>
+      ${cs.length?`<details class="notebox" ${e.note?"open":""}><summary>${esc(t().noteAdd)}</summary><input type="text" data-n="1" aria-label="${esc(t().notePh)}" placeholder="${esc(t().notePh)}" value="${esc(e.note)}"></details>`:""}`;
+    el.addEventListener("click",ev=>{const b=ev.target.closest("button[data-slot]");if(!b)return;const i=+b.dataset.slot;const sl=e.slots[i];
+      sl.pick=b.dataset.v;save();render();
+      if(changed(sl)){const card=$("#cards").querySelectorAll("article")[KPIS.indexOf(k)];const f=card&&card.querySelector(`[data-oname="${i}"]`)||card&&card.querySelector(`[data-why="${i}"]`);if(f&&!f.value)f.focus();}});
+    el.querySelectorAll("[data-oname]").forEach(f=>{f.addEventListener("input",()=>{e.slots[+f.dataset.oname].other=f.value;save();});});
+    el.querySelectorAll("[data-why]").forEach(f=>{f.addEventListener("input",()=>{e.slots[+f.dataset.why].reason=f.value;save();});});
+    const n=el.querySelector("input[data-n]");if(n)n.addEventListener("input",ev=>{e.note=ev.target.value;save();});
+    box.appendChild(el);
+  });
+  $("#progTxt").textContent=t().prog(nChg);$("#prog").style.width=(nChg/KPIS.length*100)+"%";
+}
+
+function itemsFor(){return KPIS.map(k=>{const e=entry(k);
+  const chg=e.slots.some(changed);
+  const proposed=e.slots.map((sl,i)=>resolve(sl,k.base[i])).filter(Boolean);
+  const mapping=e.slots.map((sl,i)=>`${k.base[i]} → ${changed(sl)?resolve(sl,k.base[i]):k.base[i]+" (kept)"}`).join("; ");
+  const reason=e.slots.map((sl,i)=>changed(sl)?`${k.base[i]} → ${resolve(sl,k.base[i])}: ${String(sl.reason).trim()}`:"").filter(Boolean).join("; ");
+  return {no:k.no,kpi:T.en.kpi[k.id][0],base:k.base.join(", "),changed:chg,proposed:proposed.join(", "),mapping,reason,note:e.note||""};});}
+
+function asText(){const items=itemsFor();
+  return [`${t().title}`,`${t().fullName}: ${draft.who||"-"} | ${t().position}: ${draft.role||"-"} | ${t().country}: ${draft.countries.join(", ")||"-"}`,"",
+   ...items.map(i=>`${i.no}. ${i.kpi} | ${i.mapping}${i.reason?" | "+i.reason:""}${i.note?" | "+i.note:""}`)].join("\n");}
+async function copy(x,el){try{await navigator.clipboard.writeText(x);setMsg(el,"good",t().copied);}catch(e){setMsg(el,"err",t().copyErr);}}
+$("#copy").addEventListener("click",()=>copy(asText(),$("#msg")));
+
+$("#submit").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!draft.who.trim()){setMsg(msg,"err",t().needName);$("#who").focus();return;}
+  if(!draft.role){setMsg(msg,"err",t().needRole);return;}
+  if(!draft.countries.length){setMsg(msg,"err",t().needCountry);return;}
+  for(const type of ["other","why","dup"]){const bad=KPIS.filter(k=>check(k)===type).map(k=>k.no);
+    if(bad.length){setMsg(msg,"err",t()[{other:"errOther",why:"errWhy",dup:"errDup"}[type]](bad.join(", ")));return;}}
+  if(!API_URL){setMsg(msg,"err",t().noDb);return;}
+  $("#submit").disabled=true;setMsg(msg,"",t().sending);
+  try{const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:draft.who.trim(),role:draft.role,countries:draft.countries,items:itemsFor()})});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||"error");setMsg(msg,"good",t().sent);loadResults();}
+  catch(e){setMsg(msg,"err",t().sendErr);}
+  $("#submit").disabled=false;
+});
+
+/* results (read from Google Sheet) */
+const RES={"Duyệt đổi":"approved","Cần bổ sung":"info","Không duyệt – giữ gốc":"rejected","Không đổi":"nochange","Chờ duyệt":""};
+function list(){return subs.filter(x=>rFilter==="All"||x.country===rFilter).sort((a,b)=>String(a.country).localeCompare(String(b.country))||String(a.name).localeCompare(String(b.name)));}
+function itemOf(sub,k){return (sub.items||[]).find(i=>Number(i.no)===k.no)||{};}
+function renderReview(){
+  const ms=["All",...new Set(subs.map(x=>String(x.country)))];
+  if(!ms.includes(rFilter))rFilter="All";
+  $("#rmk").innerHTML=ms.map(m=>`<button type="button" class="chip" data-v="${esc(m)}" aria-pressed="${m===rFilter}">${esc(m==="All"?t().all:m)}</button>`).join("");
+  $("#rnote").textContent=t().auditNote;$("#reload").textContent=t().refresh;
+  const L=list(),h=$("#rhead"),b=$("#rbody");
+  if(!L.length){h.innerHTML="";b.innerHTML=`<tr><td class="empty">${esc(API_URL?(loaded?t().none:t().loading):t().noDb)}</td></tr>`;return;}
+  h.innerHTML=`<tr><th>${esc(t().thKpi)}</th>${L.map(r=>`<th>${esc(r.country)} · ${esc(r.name)}<div class="sub">${esc(r.role||"")}${r.at?" · "+esc(String(r.at).slice(0,10)):""}</div></th>`).join("")}</tr>`;b.innerHTML="";
+  KPIS.forEach(k=>{const tr=document.createElement("tr");
+    tr.innerHTML=`<td class="k"><small>KPI ${k.no}</small>${esc(kn(k))}</td>`;
+    L.forEach(r=>{const it=itemOf(r,k);const d=RES[String(it.result||"").trim()]??"";
+      const st=d==="approved"?"ok":d==="rejected"?"bad":d==="info"?"warn":"";
+      const lines=String(it.mapping||"").split(";").map(x=>x.trim()).filter(Boolean);
+      const td=document.createElement("td");td.className="c";
+      td.innerHTML=`<div class="map">${lines.map(l=>{const [a,c]=l.split("→");const kept=/\(kept\)/.test(c||"");
+          return `${esc((a||"").trim())} → <span class="${kept?"":"chg"}">${esc((c||"").replace("(kept)","").trim())}</span>`;}).join("<br>")||"—"}</div>
+        ${it.reason?`<div class="who" style="margin-top:4px">${esc(it.reason)}</div>`:""}${it.note?`<div class="who">${esc(it.note)}</div>`:""}
+        <div class="rev"><span class="pill ${st}">${esc(t().dec[d])}</span>${it.comment?` <span class="who">${esc(it.comment)}</span>`:""}</div>`;
+      tr.appendChild(td);});
+    b.appendChild(tr);});
+}
+$("#rmk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rFilter=b.dataset.v;renderReview();});
+$("#tsv").addEventListener("click",()=>{const out=[t().cols.join("\t")];
+  list().forEach(r=>KPIS.forEach(k=>{const it=itemOf(r,k);const d=RES[String(it.result||"").trim()]??"";
+    out.push([r.country,r.name,r.role||"",String(r.at||"").slice(0,10),kn(k),k.base.join(", "),it.changed||"",it.proposed||"",it.mapping||"",it.reason||"",it.note||"",t().dec[d],it.comment||""].map(v=>String(v??"").replace(/[\t\n]/g," ")).join("\t"));}));
+  copy(out.join("\n"),$("#rmsg"));});
+async function loadResults(){
+  if(!API_URL){renderReview();return;}
+  try{const r=await fetch(API_URL);const j=await r.json();subs=(j&&j.submissions)||[];loaded=true;setMsg($("#rmsg"),"","");}
+  catch(e){loaded=true;setMsg($("#rmsg"),"err",t().loadErr);}
+  render();renderReview();
+}
+$("#reload").addEventListener("click",loadResults);
+
+/* view switch */
+function show(v){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===v));
+  $("#view-form").hidden=v!=="form";$("#view-audit").hidden=v!=="audit";$("#dock").hidden=v!=="form";
+  if(v==="audit"&&aCode&&!aSubs.length)loadAudit();}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{show(b.dataset.view);try{history.replaceState(null,"","#"+(b.dataset.view==="audit"?"audit":"form"));}catch(e){}}));
+
+/* AUDIT */
+const RLIST=["Chờ duyệt","Duyệt đổi","Cần bổ sung","Không duyệt – giữ gốc"];
+let aCode="",aSubs=[],aStatus="pending",aCountry="All";try{aCode=sessionStorage.getItem("wgAudit")||"";}catch(e){}
+async function post(body){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return r.json();}
+function gate(){$("#gate").hidden=!!aCode;$("#audit").hidden=!aCode;}
+$("#unlock").addEventListener("click",async()=>{const c=$("#code").value.trim();if(!c)return;
+  if(!API_URL){setMsg($("#gmsg"),"err",t().noDb);return;}
+  try{const j=await post({action:"auth",code:c});if(!j.ok){setMsg($("#gmsg"),"err",t().badCode);return;}
+    aCode=c;try{sessionStorage.setItem("wgAudit",c);}catch(e){}setMsg($("#gmsg"),"","");gate();loadAudit();}
+  catch(e){setMsg($("#gmsg"),"err",t().loadErr);}});
+$("#code").addEventListener("keydown",e=>{if(e.key==="Enter")$("#unlock").click();});
+$("#lock").addEventListener("click",()=>{aCode="";try{sessionStorage.removeItem("wgAudit");}catch(e){}$("#code").value="";gate();});
+$("#aReload").addEventListener("click",()=>loadAudit());
+async function loadAudit(){gate();if(!aCode||!API_URL)return;$("#aList").innerHTML=`<div class="empty-state">${esc(t().loading)}</div>`;
+  try{const r=await fetch(API_URL+"?view=all");const j=await r.json();aSubs=(j&&j.submissions)||[];}catch(e){aSubs=[];$("#aList").innerHTML=`<div class="empty-state">${esc(t().loadErr)}</div>`;return;}
+  renderAudit();}
+const isChg=it=>String(it.changed).trim()==="Có";
+const isPending=it=>isChg(it)&&["","Chờ duyệt","Cần bổ sung"].includes(String(it.result||"").trim());
+function renderAudit(){
+  if($("#audit").hidden)return;
+  const cs=["All",...new Set(aSubs.map(s=>String(s.country)))];if(!cs.includes(aCountry))aCountry="All";
+  $("#aStatus").innerHTML=[["pending",t().stPending],["all",t().stAll]].map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${aStatus===v}">${esc(l)}</button>`).join("");
+  $("#aCountry").innerHTML=cs.map(c=>`<button type="button" class="chip" data-v="${esc(c)}" aria-pressed="${aCountry===c}">${esc(c==="All"?t().all:c)}</button>`).join("");
+  const pendingN=aSubs.reduce((n,s)=>n+(s.items||[]).filter(isPending).length,0);$("#aCount").textContent=t().aCount(pendingN);
+  const L=aSubs.filter(s=>(aCountry==="All"||s.country===aCountry)&&(s.items||[]).some(it=>isChg(it)&&(aStatus==="all"||isPending(it))))
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const box=$("#aList");box.innerHTML="";
+  if(!L.length){box.innerHTML=`<div class="empty-state">${esc(t().noPending)}</div>`;return;}
+  L.forEach(s=>{const card=document.createElement("article");card.className="acard";
+    const chg=(s.items||[]).filter(isChg).sort((a,b)=>a.no-b.no);const kept=(s.items||[]).filter(it=>!isChg(it)).map(it=>it.no).sort((a,b)=>a-b);
+    card.innerHTML=`<div class="ahead"><b>${esc(s.country)} · ${esc(s.name)}</b><span class="who">${esc(s.role||"")} · ${esc(String(s.at).slice(0,10))} · #${esc(s.id)}</span></div>
+      ${chg.map(it=>{const k=KPIS.find(x=>x.no===Number(it.no));const lines=String(it.mapping||"").split(";").map(x=>x.trim()).filter(Boolean);
+        return `<div class="arow" data-row="${Number(it.row)}"><div><div class="kno">KPI ${esc(it.no)}</div><div class="kname">${esc(k?kn(k):it.kpi)}</div>
+          <div class="map" style="margin-top:6px">${lines.map(l=>{const [a,c]=l.split("→");const kp=/\(kept\)/.test(c||"");return `${esc((a||"").trim())} → <span class="${kp?"":"chg"}">${esc((c||"").replace("(kept)","").trim())}</span>`;}).join("<br>")}</div></div>
+          <div><div class="rl">${lang==="vi"?"Lý do":"Reason"}</div><div style="font-size:13.5px">${esc(it.reason||"—")}</div>${it.note?`<div class="who" style="margin-top:4px">${esc(it.note)}</div>`:""}</div>
+          <div class="ctrl"><select aria-label="${esc(t().resultLbl)}">${RLIST.map(r=>`<option ${String(it.result||"Chờ duyệt").trim()===r?"selected":""}>${esc(r)}</option>`).join("")}</select>
+          <input type="text" aria-label="${esc(t().comment||"Comment")}" placeholder="${lang==="vi"?"Nhận xét của Audit":"Audit comment"}" value="${esc(it.comment||"")}"></div></div>`;}).join("")}
+      ${kept.length?`<div class="kept">${esc(t().keptList(kept.join(", ")))}</div>`:""}
+      <div class="afoot"><span class="msg" role="status"></span><button class="btn" type="button">${esc(t().saveBtn)}</button></div>`;
+    const btn=card.querySelector(".afoot .btn"),m=card.querySelector(".afoot .msg");
+    btn.addEventListener("click",async()=>{const updates=[...card.querySelectorAll(".arow")].map(r=>({row:+r.dataset.row,id:s.id,result:r.querySelector("select").value,comment:r.querySelector("input").value}));
+      btn.disabled=true;setMsg(m,"",t().sending);
+      try{const j=await post({action:"review",code:aCode,updates});if(!j.ok)throw new Error(j.error);setMsg(m,"good",t().savedN(j.updated));
+        updates.forEach(u=>{const it=s.items.find(x=>Number(x.row)===u.row);if(it){it.result=u.result;it.comment=u.comment;}});
+        setTimeout(()=>{renderAudit();loadResults();},900);}
+      catch(e){setMsg(m,"err",/code/i.test(String(e&&e.message))?t().badCode:t().sendErr);}
+      btn.disabled=false;});
+    box.appendChild(card);});
+}
+$("#aStatus").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;aStatus=b.dataset.v;renderAudit();});
+$("#aCountry").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;aCountry=b.dataset.v;renderAudit();});
+
+/* init */
+load();$("#who").value=draft.who||"";applyLang();loadResults();gate();show(location.hash==="#audit"?"audit":"form");
+</script>
+</body>
+</html>

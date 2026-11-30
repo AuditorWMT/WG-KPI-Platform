@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WG KPI Platform Proposals</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: hero + 3 steps (info card → KPI card grid → results table), sticky progress bar at bottom */
+  --bg:#f3f8f6; --surface:#ffffff; --ink:#17302a; --muted:#64786f; --line:#e2ebe7; --soft:#eef6f2;
+  --accent:#0e8a74; --accent-soft:#dff3ed; --gold:#c99a1c; --gold-soft:#fdf5df;
+  --ok:#17834f; --ok-bg:#e1f4e9; --warn:#a46a00; --warn-bg:#fdf0d6; --bad:#c0362c; --bad-bg:#fde7e5;
+  --shadow:0 1px 2px rgba(23,48,42,.05),0 6px 20px rgba(23,48,42,.06);
+  --font:"Be Vietnam Pro",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1714; --surface:#15211d; --ink:#e6efeb; --muted:#93a9a0; --line:#25352f; --soft:#1a2924;
+  --accent:#4fc7ad; --accent-soft:#163a31; --gold:#e3b94a; --gold-soft:#2e2713;
+  --ok:#6ad49c; --ok-bg:#15301f; --warn:#f0c062; --warn-bg:#33280f; --bad:#f28b82; --bad-bg:#3a1a18;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e1714; --surface:#15211d; --ink:#e6efeb; --muted:#93a9a0; --line:#25352f; --soft:#1a2924;
+  --accent:#4fc7ad; --accent-soft:#163a31; --gold:#e3b94a; --gold-soft:#2e2713;
+  --ok:#6ad49c; --ok-bg:#15301f; --warn:#f0c062; --warn-bg:#33280f; --bad:#f28b82; --bad-bg:#3a1a18;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font)}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 120px}
+a{color:var(--accent)}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* hero */
+.hero{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start;padding:8px 0 4px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:28px;line-height:1.2;font-weight:800;margin:6px 0 8px;text-wrap:balance;max-width:24ch}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+.lang{display:inline-flex;background:var(--surface);border-radius:999px;padding:3px;box-shadow:var(--shadow)}
+.lang button{border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.step{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border-radius:999px;padding:5px 14px 5px 5px;font-size:13px;font-weight:500;box-shadow:var(--shadow)}
+.step b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px}
+
+/* sections */
+section{margin-top:28px}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+h2{font-size:19px;font-weight:700;margin:0;display:flex;align-items:center;gap:10px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--accent);color:#fff;font-size:14px}
+.hint{font-size:13px;color:var(--muted)}
+.panel{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:20px}
+
+/* info form */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:18px}.form .wide{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.field>.lbl{font-size:13px;font-weight:600}
+.req{color:var(--bad)}
+input[type=text]{font:14px var(--font);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+input[type=text]::placeholder{color:var(--muted)}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);font-size:14px;font-weight:600;padding:6px 18px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:500;padding:5px 12px;border-radius:999px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.add{border-style:dashed;color:var(--accent)}
+.addrow{display:flex;gap:6px;margin-top:6px}
+.addrow input{max-width:200px}
+
+/* KPI cards */
+.progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.meter{width:140px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s}
+.grid{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:12px;border:1.5px solid transparent}
+.card.done{border-color:var(--accent-soft)}
+.ctop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.kno{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.04em}
+.kname{font-size:16px;font-weight:700;margin:2px 0 0;line-height:1.3}
+.check{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--muted);font-size:14px}
+.card.done .check{background:var(--accent);color:#fff}
+.what{font-size:13.5px;color:var(--muted);margin:0}
+.row{display:flex;flex-direction:column;gap:6px}
+.rl{font-size:12px;font-weight:600;color:var(--muted)}
+.pl{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--soft)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.chip[aria-pressed="true"] .dot{box-shadow:0 0 0 2px #fff}
+.flag{font-size:12.5px;background:var(--warn-bg);color:var(--warn);padding:6px 10px;border-radius:8px}
+.mini{font-size:12.5px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.card input[type=text]{font-size:13px;padding:7px 10px}
+
+/* bottom bar */
+.dock{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.dock .in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.btn{font-size:14px;font-weight:600;padding:10px 20px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{font-size:13.5px}.msg.err{color:var(--bad)}.msg.good{color:var(--ok)}
+
+/* results */
+.tablewrap{overflow-x:auto;background:var(--surface);border-radius:16px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;font-weight:600;color:var(--muted);background:var(--soft);white-space:nowrap}
+th .sub{font-weight:400}
+td.k{font-weight:600;min-width:170px}
+td.k small{display:block;font-size:11.5px;color:var(--gold);font-weight:700}
+td.c{min-width:210px}
+.who{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.rev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rev select,.rev input{font:12.5px var(--font);padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+.empty{padding:32px;text-align:center;color:var(--muted)}
+.plist{display:flex;flex-wrap:wrap;gap:5px}
+@media (max-width:820px){.form{grid-template-columns:1fr}h1{font-size:23px}.hero{padding:20px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.card{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:start;padding:18px 20px}
+.card .left{display:flex;flex-direction:column;gap:4px}
+.card .right{display:flex;flex-direction:column;gap:10px}
+.basetxt{font-size:13.5px;color:var(--muted)}
+.basetxt b{color:var(--ink);font-weight:600}
+.chip{font-size:14px;padding:8px 16px}
+.chip.keep{border-color:var(--accent);color:var(--accent)}
+.chip.keep[aria-pressed="true"]{color:#fff}
+.opt{font-size:13px}
+.opt summary{cursor:pointer;color:var(--accent);font-weight:500;list-style:none}
+.opt summary::-webkit-details-marker{display:none}
+.opt[open] summary{margin-bottom:8px}
+.opt .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:820px){.card{grid-template-columns:1fr;gap:12px}.opt .two{grid-template-columns:1fr}}
+.needtag{align-self:flex-start;margin-top:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--warn-bg);color:var(--warn)}
+.needtag.met{background:var(--ok-bg);color:var(--ok)}
+
+[hidden]{display:none!important}
+.card{align-items:stretch!important}
+.waiting{font-size:13.5px;color:var(--muted);line-height:36px;font-style:italic}
+.empty-state{background:var(--surface);border:1.5px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted);font-size:15px}
+.card{display:flex;flex-direction:column;gap:14px;padding:18px 20px}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.status{font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.status.ok{background:var(--ok-bg);color:var(--ok)}
+.slots{display:flex;flex-direction:column;gap:8px}
+.slothead,.slot{display:grid;grid-template-columns:150px 26px minmax(0,1fr);gap:10px;align-items:start}
+.slothead{font-size:12px;font-weight:600;color:var(--muted);padding:0 12px}
+.slot{background:var(--soft);border-radius:12px;padding:12px}
+.basebadge{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);min-width:110px}
+.arrow{color:var(--accent);font-size:20px;line-height:36px;text-align:center;font-weight:700}
+.slot .chip{font-size:13.5px;padding:7px 14px}
+.chip.other{border-style:dashed}
+.otherbox{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
+.otherbox label{font-size:12px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.otherbox input{background:var(--surface)}
+.notebox summary{font-size:13px;color:var(--accent);cursor:pointer;font-weight:500}
+.notebox input{margin-top:8px}
+.map{font-size:13px;line-height:1.7}
+.map b{font-weight:600}
+@media (max-width:760px){.slothead{display:none}.slot{grid-template-columns:1fr}.arrow{display:none}.basebadge{justify-content:flex-start}.otherbox{grid-template-columns:1fr}}
+.status.chg{background:var(--gold-soft);color:var(--gold)}
+.status.keep{background:var(--soft);color:var(--muted)}
+.card.changed{border-color:var(--gold)}
+.slot.changed{background:var(--gold-soft)}
+.reasonbox{margin-top:10px;display:grid;gap:8px}
+.reasonbox label{font-size:12.5px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.reasonbox input{background:var(--surface)}
+.banner{background:var(--accent-soft);border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:14px}
+.map .chg{color:var(--gold);font-weight:600}
+.tabs{display:flex;gap:6px;margin:18px 0 0;border-bottom:1px solid var(--line)}
+.tab{border:0;background:transparent;font-size:15px;font-weight:600;color:var(--muted);padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+input[type=password]{font:14px var(--font);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;flex:1}
+.acard{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ahead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.ahead b{font-size:16px}
+.arow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1.2fr);gap:14px;padding:12px;border-radius:12px;background:var(--gold-soft);align-items:start}
+.arow .kname{font-size:14.5px}
+.arow select,.arow input{font:13.5px var(--font);padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
+.arow .ctrl{display:flex;flex-direction:column;gap:6px}
+.kept{font-size:13px;color:var(--muted)}
+.afoot{display:flex;justify-content:flex-end;gap:10px;align-items:center}
+@media (max-width:760px){.arow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <div>
+    <h1 data-i="title"></h1>
+    <p class="lead" data-i="lead"></p>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div>
+</div>
+
+<nav class="tabs" role="tablist"><button type="button" class="tab" data-view="form" data-i="tabForm"></button><button type="button" class="tab" data-view="results" data-i="tabResults"></button></nav>
+
+<div id="view-form">
+<section>
+  <div class="sh"><h2><span class="n">1</span><span data-i="h1"></span></h2></div>
+  <div class="panel form">
+    <div class="field"><label for="who"><span data-i="fullName"></span> <span class="req">*</span></label><input type="text" id="who" autocomplete="name"></div>
+    <div class="field"><span class="lbl"><span data-i="position"></span> <span class="req">*</span></span><div class="seg" id="role"><button type="button" data-v="BD">BD</button><button type="button" data-v="CM">CM</button></div></div>
+    <div class="field wide"><span class="lbl"><span data-i="country"></span> <span class="req">*</span> <span class="hint" data-i="single" style="font-weight:400"></span></span>
+      <div class="chips" id="mk"></div>
+      <div class="addrow"><input type="text" id="newMk" aria-label="Country"><button class="chip add" id="addMk" type="button" data-i="add"></button></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><h2><span class="n">2</span><span data-i="h2"></span></h2>
+    <div class="progress" id="progWrap"><span id="progTxt"></span><span class="meter"><i id="prog"></i></span></div></div>
+  <div class="grid" id="cards"></div>
+</section>
+</div>
+
+<div id="view-results" hidden>
+<section>
+  <div class="sh"><h2 data-i="rTitle"></h2><button class="btn ghost" id="reload" type="button" data-i="refresh"></button></div>
+  <p class="hint" data-i="rHint" style="margin:-4px 0 14px"></p>
+  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:14px">
+    <div class="field"><span class="lbl" data-i="fStatus"></span><div class="chips" id="fStatus"></div></div>
+    <div class="field"><span class="lbl" data-i="fCountry"></span><div class="chips" id="fCountry"></div></div>
+  </div>
+  <div class="grid" id="rList"></div>
+</section>
+</div>
+</div>
+
+<div class="dock" id="dock"><div class="in">
+  <span class="msg" id="msg" role="status"></span>
+  <div style="display:flex;gap:10px;margin-left:auto">
+    <button class="btn ghost" id="copy" type="button" data-i="copyText"></button>
+    <button class="btn" id="submit" type="button" data-i="submit"></button>
+  </div>
+</div></div>
+
+<script>
+/* Google Apps Script Web app URL (ends with /exec) */
+const API_URL="https://script.google.com/macros/s/AKfycbwTIuU1P4OQWkID8QzVuiJFdCTalHzowIdAeLj7E3M6CPINwkeWuZMJoAy8pZEBVS7iTQ/exec";
+
+const COUNTRIES=["Turkey","Uzbekistan","Iran","Egypt","Cambodia","Malaysia","Indonesia","Mongolia","Yemen","Ethiopia","Sri Lanka","China","Brazil","Syria","Pakistan"];
+const T={
+vi:{title:"Đề xuất nền tảng triển khai KPI Marketing theo thị trường",
+ lead:"Mặc định các KPI giữ nền tảng gốc của WG. Chỉ đề xuất đổi khi nền tảng gốc không phù hợp với thị trường của bạn, và ghi rõ lý do. Audit sẽ xét duyệt từng đề xuất.",
+ tabForm:"Gửi đề xuất",tabResults:"Kết quả duyệt",
+ h1:"Thông tin của bạn",fullName:"Họ và tên",namePh:"VD: Nguyễn Văn A",position:"Vị trí",country:"Quốc gia",single:"(chọn 1 nước cho mỗi lần gửi)",countryPh:"Quốc gia khác",add:"+ Thêm",
+ h2:"Nền tảng cho từng KPI",banner:c=>`Đề xuất này áp dụng cho: ${c}. Nước khác thì gửi riêng một lần nữa.`,needC:"Chọn quốc gia ở Bước 1 để bắt đầu.",
+ prog:n=>`Đề xuất đổi: ${n} KPI`,colBase:"Nền tảng gốc (WG)",colPick:"Dùng nền tảng nào?",keep:b=>`Giữ ${b}`,other:"Khác…",
+ otherName:"Tên nền tảng",otherNamePh:"VD: Viber",why:b=>`Lý do đổi: nền tảng mới tương đương ${b} ở điểm nào?`,whyPh:b=>`VD: Thị trường không dùng ${b}; khách hàng dùng nền tảng này để nhắn tin/đăng ảnh, video giống ${b}`,
+ stKeep:"Giữ nền tảng gốc",stChg:"Đề xuất đổi",noteAdd:"+ Ghi chú (không bắt buộc)",notePh:"Link group/tài khoản hoặc ghi chú khác",
+ submit:"Gửi",copyText:"Copy",
+ needName:"Vui lòng nhập họ và tên.",needRole:"Vui lòng chọn vị trí BD hoặc CM.",needCountry:"Vui lòng chọn quốc gia.",
+ errWhy:l=>`Đổi nền tảng thì phải ghi lý do (KPI ${l}).`,errOther:l=>`Chọn “Khác” thì phải ghi tên nền tảng (KPI ${l}).`,errDup:l=>`KPI ${l} cần 2 nền tảng khác nhau.`,
+ noDb:"Trang chưa được kết nối nơi lưu. Bấm “Copy” rồi nhắn cho Audit.",sending:"Đang gửi, vui lòng đợi vài giây…",sent:"Đã gửi. Theo dõi kết quả ở tab “Kết quả duyệt”.",
+ sendErr:"Chưa gửi được, vui lòng thử lại. Nếu vẫn lỗi, bấm “Copy” rồi nhắn cho Audit.",
+ copied:"Đã copy.",copyErr:"Trình duyệt chặn copy. Hãy bôi đen và copy thủ công.",
+ rTitle:"Kết quả duyệt đề xuất",rHint:"Audit duyệt trong Google Sheet. Bấm “Tải lại” để cập nhật kết quả mới nhất.",refresh:"Tải lại",
+ fStatus:"Trạng thái",fCountry:"Quốc gia",all:"Tất cả",none:"Chưa có đề xuất nào.",loading:"Đang tải…",loadErr:"Không tải được kết quả. Bấm “Tải lại”.",
+ st:{pending:"Chờ duyệt",approved:"Duyệt đổi",info:"Cần bổ sung",rejected:"Không duyệt – giữ gốc"},keptAll:"Giữ nguyên toàn bộ nền tảng gốc.",keptList:l=>`Giữ nền tảng gốc: KPI ${l}`,reason:"Lý do",auditCmt:"Nhận xét của Audit",
+ kpi:{offtrade:"KPI Off Trade",telegram:"KPI Telegram",slogan:"KPI Slogan",tb_company:"KPI Teambuilding – Công ty tổ chức",tb_leader:"KPI Teambuilding – Leader tổ chức",airdrop:"KPI Airdrop",cultural:"KPI Văn hóa (Cultural)",content:"KPI Content",tiktok:"KPI TikTok"}},
+en:{title:"Marketing KPI Platform Proposal by Market",
+ lead:"By default every KPI keeps its WG baseline platform. Propose a change only if the baseline does not fit your market, and explain why. Audit reviews each proposal.",
+ tabForm:"Submit proposal",tabResults:"Review results",
+ h1:"Your details",fullName:"Full name",namePh:"e.g. John Smith",position:"Position",country:"Country",single:"(one country per submission)",countryPh:"Other country",add:"+ Add",
+ h2:"Platform for each KPI",banner:c=>`This proposal applies to: ${c}. Submit again for another country.`,needC:"Choose a country in Step 1 to start.",
+ prog:n=>`Changes proposed: ${n} KPI(s)`,colBase:"Baseline platform (WG)",colPick:"Which platform?",keep:b=>`Keep ${b}`,other:"Other…",
+ otherName:"Platform name",otherNamePh:"e.g. Viber",why:b=>`Reason: how is the new platform equivalent to ${b}?`,whyPh:b=>`e.g. ${b} is not used here; customers use this platform for messaging/photo/video posts like ${b}`,
+ stKeep:"Keep baseline",stChg:"Change proposed",noteAdd:"+ Note (optional)",notePh:"Group/account link or other note",
+ submit:"Submit",copyText:"Copy",
+ needName:"Please enter your full name.",needRole:"Please choose your position: BD or CM.",needCountry:"Please choose a country.",
+ errWhy:l=>`A reason is required for each change (KPI ${l}).`,errOther:l=>`For “Other”, enter the platform name (KPI ${l}).`,errDup:l=>`KPI ${l} needs 2 different platforms.`,
+ noDb:"Storage is not connected yet. Click “Copy” and message it to Audit.",sending:"Submitting, please wait a few seconds…",sent:"Submitted. Track the result in the “Review results” tab.",
+ sendErr:"Could not submit, please try again. If it still fails, click “Copy” and message it to Audit.",
+ copied:"Copied.",copyErr:"Copy was blocked. Select and copy manually.",
+ rTitle:"Proposal review results",rHint:"Audit reviews in Google Sheet. Click “Reload” for the latest results.",refresh:"Reload",
+ fStatus:"Status",fCountry:"Country",all:"All",none:"No proposals yet.",loading:"Loading…",loadErr:"Could not load results. Click “Reload”.",
+ st:{pending:"Pending",approved:"Change approved",info:"More info needed",rejected:"Not approved – keep baseline"},keptAll:"All baseline platforms kept.",keptList:l=>`Baseline kept: KPI ${l}`,reason:"Reason",auditCmt:"Audit comment",
+ kpi:{offtrade:"KPI Off Trade",telegram:"KPI Telegram",slogan:"KPI Slogan",tb_company:"KPI Teambuilding – Company-organized",tb_leader:"KPI Teambuilding – Leader-organized",airdrop:"KPI Airdrop",cultural:"KPI Cultural",content:"KPI Content",tiktok:"KPI TikTok"}}
+};
+const KPIS=[
+ {id:"offtrade",no:1,base:["TikTok","Facebook"]},{id:"telegram",no:2,base:["Telegram"]},{id:"slogan",no:3,base:["Telegram"]},
+ {id:"tb_company",no:4,base:["Zalo","Facebook"]},{id:"tb_leader",no:5,base:["Zalo"]},{id:"airdrop",no:6,base:["Zalo","Facebook"]},
+ {id:"cultural",no:7,base:["Zalo","Facebook"]},{id:"content",no:8,base:["Zalo","Facebook"]},{id:"tiktok",no:9,base:["TikTok"]}
+];
+const GENERIC=["Facebook","TikTok","Instagram","YouTube","Telegram","WhatsApp"];
+const EXTRA={Iran:["Rubika","Eitaa","Aparat"],China:["WeChat","Douyin","Weibo"]};
+const STATUS={"Chờ duyệt":"pending","":"pending","Duyệt đổi":"approved","Cần bổ sung":"info","Không duyệt – giữ gốc":"rejected"};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clean=v=>String(v||"").trim().replace(/\s+/g," ").replace(/^./,c=>c.toUpperCase()).slice(0,40);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let lang="vi";try{lang=localStorage.getItem("wgLang")||"vi";}catch(e){}
+const t=()=>T[lang];
+const kn=k=>t().kpi[k.id];
+let draft={who:"",role:"",country:"",custom:[],kpis:{}};
+let subs=[],fSt="all",fCo="All",loaded=false;
+
+function save(){try{localStorage.setItem("wgPlat7",JSON.stringify(draft));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("wgPlat7")||"null");if(d&&d.kpis)draft=Object.assign(draft,d);}catch(e){}}
+async function getJSON(q){const r=await fetch(API_URL+(q||""),{cache:"no-store"});return r.json();}
+function allCountries(){return [...new Set([...COUNTRIES,...(draft.custom||[])])];}
+function entry(k){let e=draft.kpis[k.id];if(!e||!Array.isArray(e.slots)||e.slots.length!==k.base.length)e=draft.kpis[k.id]={slots:k.base.map(()=>({pick:"__keep",other:"",reason:""})),note:""};return e;}
+function resolve(sl,b){return sl.pick==="__keep"?b:sl.pick==="__other"?String(sl.other||"").trim():sl.pick;}
+const changed=sl=>sl.pick!=="__keep";
+function check(k){const e=entry(k);
+  if(e.slots.some(sl=>sl.pick==="__other"&&!String(sl.other).trim()))return "other";
+  if(e.slots.some(sl=>changed(sl)&&!String(sl.reason).trim()))return "why";
+  const r=e.slots.map((sl,i)=>resolve(sl,k.base[i]).toLowerCase());if(new Set(r).size<r.length)return "dup";
+  return "";}
+function setMsg(el,c,x){el.className="msg "+c;el.textContent=x;}
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=t()[el.dataset.i];});
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  $("#who").placeholder=t().namePh;$("#newMk").placeholder=t().countryPh;
+  render();renderResults();
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;try{localStorage.setItem("wgLang",lang);}catch(e){}applyLang();}));
+
+/* ---------- form ---------- */
+function renderInfo(){
+  $("#mk").innerHTML=allCountries().map(m=>{const on=draft.country===m;return `<button type="button" class="chip" data-v="${esc(m)}" aria-pressed="${on}">${on?"✓ ":""}${esc(m)}</button>`;}).join("");
+  document.querySelectorAll("#role button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===draft.role));
+}
+$("#mk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;draft.country=draft.country===b.dataset.v?"":b.dataset.v;save();render();});
+$("#role").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;draft.role=b.dataset.v;save();renderInfo();});
+$("#who").addEventListener("input",e=>{draft.who=e.target.value;save();});
+const addCountry=()=>{const v=clean($("#newMk").value);if(!v)return;if(!allCountries().includes(v))draft.custom=[...(draft.custom||[]),v];draft.country=v;$("#newMk").value="";save();render();};
+$("#addMk").addEventListener("click",addCountry);
+$("#newMk").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCountry();}});
+
+function render(){
+  renderInfo();
+  const c=draft.country;
+  const box=$("#cards");box.innerHTML="";
+  $("#progWrap").hidden=!c;
+  if(c){const bn=document.createElement("div");bn.className="banner";bn.textContent=t().banner(c);box.appendChild(bn);}
+  let nChg=0;
+  const extra=EXTRA[c]||[];
+  KPIS.forEach(k=>{
+    const e=entry(k);const anyChg=e.slots.some(changed);if(anyChg)nChg++;
+    const el=document.createElement("article");el.className="card"+(anyChg?" changed":"");
+    const slotHtml=k.base.map((b,i)=>{const sl=e.slots[i];
+      if(!c)return `<div class="slot"><span class="basebadge">${esc(b)}</span><span class="arrow" aria-hidden="true">→</span><span class="waiting">${esc(t().needC)}</span></div>`;
+      const opts=GENERIC.concat(extra).filter(o=>o!==b);
+      const btn=(v,label,cls)=>`<button type="button" class="chip ${cls||""}" data-slot="${i}" data-v="${esc(v)}" aria-pressed="${sl.pick===v}">${sl.pick===v?"✓ ":""}${esc(label)}</button>`;
+      return `<div class="slot ${changed(sl)?"changed":""}"><span class="basebadge">${esc(b)}</span><span class="arrow" aria-hidden="true">→</span><div>
+        <div class="chips">${btn("__keep",t().keep(b),"keep")}${opts.map(o=>btn(o,o)).join("")}${btn("__other",t().other,"other")}</div>
+        ${changed(sl)?`<div class="reasonbox">
+          ${sl.pick==="__other"?`<label>${esc(t().otherName)} *<input type="text" data-oname="${i}" placeholder="${esc(t().otherNamePh)}" value="${esc(sl.other)}"></label>`:""}
+          <label>${esc(t().why(b))} *<input type="text" data-why="${i}" placeholder="${esc(t().whyPh(b))}" value="${esc(sl.reason)}"></label></div>`:""}
+      </div></div>`;}).join("");
+    el.innerHTML=`<div class="ctop"><div><div class="kno">KPI ${k.no}</div><h3 class="kname">${esc(kn(k))}</h3></div>
+        ${c?`<span class="status ${anyChg?"chg":"keep"}">${esc(anyChg?t().stChg:t().stKeep)}</span>`:""}</div>
+      <div class="slots"><div class="slothead"><span>${esc(t().colBase)}</span><span></span><span>${c?esc(t().colPick):""}</span></div>${slotHtml}</div>
+      ${c?`<details class="notebox" ${e.note?"open":""}><summary>${esc(t().noteAdd)}</summary><input type="text" data-n="1" aria-label="${esc(t().notePh)}" placeholder="${esc(t().notePh)}" value="${esc(e.note)}"></details>`:""}`;
+    el.addEventListener("click",ev=>{const b=ev.target.closest("button[data-slot]");if(!b)return;const i=+b.dataset.slot;const sl=e.slots[i];
+      sl.pick=b.dataset.v;save();render();
+      if(changed(sl)){const card=$("#cards").querySelectorAll("article")[KPIS.indexOf(k)];const f=card&&(card.querySelector(`[data-oname="${i}"]`)||card.querySelector(`[data-why="${i}"]`));if(f&&!f.value)f.focus();}});
+    el.querySelectorAll("[data-oname]").forEach(f=>f.addEventListener("input",()=>{e.slots[+f.dataset.oname].other=f.value;save();}));
+    el.querySelectorAll("[data-why]").forEach(f=>f.addEventListener("input",()=>{e.slots[+f.dataset.why].reason=f.value;save();}));
+    const n=el.querySelector("input[data-n]");if(n)n.addEventListener("input",ev=>{e.note=ev.target.value;save();});
+    box.appendChild(el);
+  });
+  $("#progTxt").textContent=t().prog(nChg);$("#prog").style.width=(nChg/KPIS.length*100)+"%";
+}
+
+function itemsFor(){return KPIS.map(k=>{const e=entry(k);
+  const chg=e.slots.some(changed);
+  const proposed=e.slots.map((sl,i)=>resolve(sl,k.base[i])).filter(Boolean);
+  const mapping=e.slots.map((sl,i)=>`${k.base[i]} → ${changed(sl)?resolve(sl,k.base[i]):k.base[i]+" (kept)"}`).join("; ");
+  const reason=e.slots.map((sl,i)=>changed(sl)?`${k.base[i]} → ${resolve(sl,k.base[i])}: ${String(sl.reason).trim()}`:"").filter(Boolean).join("; ");
+  return {no:k.no,kpi:T.en.kpi[k.id],base:k.base.join(", "),changed:chg,proposed:proposed.join(", "),mapping,reason,note:e.note||""};});}
+
+function asText(){const items=itemsFor();
+  return [t().title,`${t().fullName}: ${draft.who||"-"} | ${t().position}: ${draft.role||"-"} | ${t().country}: ${draft.country||"-"}`,"",
+   ...items.map(i=>`${i.no}. ${i.kpi} | ${i.mapping}${i.reason?" | "+i.reason:""}${i.note?" | "+i.note:""}`)].join("\n");}
+async function copy(x,el){try{await navigator.clipboard.writeText(x);setMsg(el,"good",t().copied);}catch(e){setMsg(el,"err",t().copyErr);}}
+$("#copy").addEventListener("click",()=>copy(asText(),$("#msg")));
+
+$("#submit").addEventListener("click",async()=>{
+  const msg=$("#msg");
+  if(!draft.who.trim()){setMsg(msg,"err",t().needName);$("#who").focus();return;}
+  if(!draft.role){setMsg(msg,"err",t().needRole);return;}
+  if(!draft.country){setMsg(msg,"err",t().needCountry);return;}
+  for(const type of ["other","why","dup"]){const bad=KPIS.filter(k=>check(k)===type).map(k=>k.no);
+    if(bad.length){setMsg(msg,"err",t()[{other:"errOther",why:"errWhy",dup:"errDup"}[type]](bad.join(", ")));return;}}
+  if(!API_URL){setMsg(msg,"err",t().noDb);return;}
+  $("#submit").disabled=true;setMsg(msg,"",t().sending);
+  const name=draft.who.trim(),country=draft.country;
+  const ref=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{
+    let before=new Set();try{const j0=await getJSON("?view=all");before=new Set(((j0&&j0.submissions)||[]).map(x=>x.id+"|"+x.country));}catch(e){}
+    await fetch(API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({ref,name,role:draft.role,countries:[country],items:itemsFor()})});
+    let ok=false;for(let i=0;i<8&&!ok;i++){await sleep(1500);const j=await getJSON("?view=all");
+      ok=((j&&j.submissions)||[]).some(x=>String(x.id)===ref||(!before.has(x.id+"|"+x.country)&&x.country===country&&String(x.name).trim()===name));}
+    if(!ok)throw new Error("not found");
+    setMsg(msg,"good",t().sent);loadResults();
+  }catch(e){setMsg(msg,"err",t().sendErr+" ["+((e&&e.message)||e)+"]");}
+  $("#submit").disabled=false;
+});
+
+/* ---------- results (read-only) ---------- */
+const isChg=it=>String(it.changed).trim()==="Có";
+const stOf=it=>STATUS[String(it.result||"").trim()]||"pending";
+async function loadResults(){
+  if(!API_URL){renderResults();return;}
+  $("#rList").innerHTML=`<div class="empty-state">${esc(t().loading)}</div>`;
+  try{const j=await getJSON("?view=all");subs=(j&&j.submissions)||[];loaded=true;renderResults();}
+  catch(e){$("#rList").innerHTML=`<div class="empty-state">${esc(t().loadErr)}</div>`;}
+}
+function renderResults(){
+  const cos=["All",...new Set(subs.map(s=>String(s.country)))];if(!cos.includes(fCo))fCo="All";
+  const sts=["all","pending","approved","info","rejected"];
+  $("#fStatus").innerHTML=sts.map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${fSt===v}">${esc(v==="all"?t().all:t().st[v])}</button>`).join("");
+  $("#fCountry").innerHTML=cos.map(c=>`<button type="button" class="chip" data-v="${esc(c)}" aria-pressed="${fCo===c}">${esc(c==="All"?t().all:c)}</button>`).join("");
+  const box=$("#rList");
+  if(!loaded){if(!API_URL)box.innerHTML=`<div class="empty-state">${esc(t().noDb)}</div>`;return;}
+  const L=subs.filter(s=>(fCo==="All"||s.country===fCo)&&(fSt==="all"||(s.items||[]).some(it=>isChg(it)&&stOf(it)===fSt)))
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  box.innerHTML="";
+  if(!L.length){box.innerHTML=`<div class="empty-state">${esc(t().none)}</div>`;return;}
+  L.forEach(s=>{
+    const items=(s.items||[]).slice().sort((a,b)=>a.no-b.no);
+    const chg=items.filter(isChg).filter(it=>fSt==="all"||stOf(it)===fSt);
+    const kept=items.filter(it=>!isChg(it)).map(it=>it.no);
+    const card=document.createElement("article");card.className="acard";
+    card.innerHTML=`<div class="ahead"><b>${esc(s.country)} · ${esc(s.name)}</b><span class="who">${esc(s.role||"")} · ${esc(String(s.at).slice(0,10))}</span></div>
+      ${chg.map(it=>{const k=KPIS.find(x=>x.no===Number(it.no));const st=stOf(it);const cls={approved:"ok",rejected:"bad",info:"warn",pending:""}[st];
+        const lines=String(it.mapping||"").split(";").map(x=>x.trim()).filter(Boolean);
+        return `<div class="arow"><div><div class="kno">KPI ${esc(it.no)}</div><div class="kname">${esc(k?kn(k):it.kpi)}</div>
+          <div class="map" style="margin-top:6px">${lines.map(l=>{const [a,c]=l.split("→");const kp=/\(kept\)/.test(c||"");return `${esc((a||"").trim())} → <span class="${kp?"":"chg"}">${esc((c||"").replace("(kept)","").trim())}</span>`;}).join("<br>")}</div></div>
+          <div><div class="rl">${esc(t().reason)}</div><div style="font-size:13.5px">${esc(it.reason||"—")}</div>${it.note?`<div class="who" style="margin-top:4px">${esc(it.note)}</div>`:""}</div>
+          <div><span class="pill ${cls}">${esc(t().st[st])}</span>${it.comment?`<div class="rl" style="margin-top:8px">${esc(t().auditCmt)}</div><div style="font-size:13.5px">${esc(it.comment)}</div>`:""}</div></div>`;}).join("")}
+      <div class="kept">${kept.length===items.length?esc(t().keptAll):kept.length?esc(t().keptList(kept.join(", "))):""}</div>`;
+    box.appendChild(card);});
+}
+$("#fStatus").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fSt=b.dataset.v;renderResults();});
+$("#fCountry").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fCo=b.dataset.v;renderResults();});
+$("#reload").addEventListener("click",loadResults);
+
+/* ---------- tabs ---------- */
+function show(v){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===v));
+  $("#view-form").hidden=v!=="form";$("#view-results").hidden=v!=="results";$("#dock").hidden=v!=="form";
+  if(v==="results")loadResults();}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{show(b.dataset.view);try{history.replaceState(null,"","#"+b.dataset.view);}catch(e){}}));
+
+/* ---------- init ---------- */
+load();if(draft.countries&&!draft.country){draft.country="";}
+$("#who").value=draft.who||"";applyLang();show(location.hash==="#results"?"results":"form");
+</script>
+</body>
+</html>

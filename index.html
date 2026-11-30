@@ -184,6 +184,13 @@ input[type=password]{font:14px var(--font);color:var(--ink);background:var(--sof
 .kept{font-size:13px;color:var(--muted)}
 .afoot{display:flex;justify-content:flex-end;gap:10px;align-items:center}
 @media (max-width:760px){.arow{grid-template-columns:1fr}}
+.receipt{background:var(--ok-bg);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.receipt code{font-size:18px;font-weight:700;letter-spacing:.06em;color:var(--ok)}
+.receipt .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.older{margin-top:4px}
+.older>summary{font-size:13px;color:var(--accent);cursor:pointer;font-weight:500}
+.older .acard{box-shadow:none;border:1px dashed var(--line);margin-top:10px;opacity:.85}
+.pill.sup{background:var(--soft);color:var(--muted)}
 </style>
 </head>
 <body>
@@ -204,7 +211,7 @@ input[type=password]{font:14px var(--font);color:var(--ink);background:var(--sof
   <div class="sh"><h2><span class="n">1</span><span data-i="h1"></span></h2></div>
   <div class="panel form">
     <div class="field"><label for="who"><span data-i="fullName"></span> <span class="req">*</span></label><input type="text" id="who" autocomplete="name"></div>
-    <div class="field"><span class="lbl"><span data-i="position"></span> <span class="req">*</span></span><div class="seg" id="role"><button type="button" data-v="BD">BD</button><button type="button" data-v="CM">CM</button></div></div>
+    <div class="field"><span class="lbl"><span data-i="position"></span> <span class="req">*</span></span><div class="seg" id="role" style="max-width:320px"><button type="button" data-v="BD">BD</button><button type="button" data-v="CM">CM</button></div></div>
     <div class="field wide"><span class="lbl"><span data-i="country"></span> <span class="req">*</span> <span class="hint" data-i="single" style="font-weight:400"></span></span>
       <div class="chips" id="mk"></div>
       <div class="addrow"><input type="text" id="newMk" aria-label="Country"><button class="chip add" id="addMk" type="button" data-i="add"></button></div>
@@ -216,17 +223,16 @@ input[type=password]{font:14px var(--font);color:var(--ink);background:var(--sof
   <div class="sh"><h2><span class="n">2</span><span data-i="h2"></span></h2>
     <div class="progress" id="progWrap"><span id="progTxt"></span><span class="meter"><i id="prog"></i></span></div></div>
   <div class="grid" id="cards"></div>
+  <div id="receipt"></div>
 </section>
 </div>
 
 <div id="view-results" hidden>
 <section>
   <div class="sh"><h2 data-i="rTitle"></h2><button class="btn ghost" id="reload" type="button" data-i="refresh"></button></div>
-  <p class="hint" data-i="rHint" style="margin:-4px 0 14px"></p>
-  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:14px">
-    <div class="field"><span class="lbl" data-i="fStatus"></span><div class="chips" id="fStatus"></div></div>
-    <div class="field"><span class="lbl" data-i="fCountry"></span><div class="chips" id="fCountry"></div></div>
-  </div>
+  <p class="hint" data-i="rHint" style="margin:-4px 0 8px"></p>
+  <div class="field" style="margin-bottom:14px"><span class="lbl" data-i="pickC"></span><div class="chips" id="rCountry"></div></div>
+  <div class="field" style="margin-bottom:14px"><span class="lbl" data-i="fStatus"></span><div class="chips" id="rStatus"></div></div>
   <div class="grid" id="rList"></div>
 </section>
 </div>
@@ -246,7 +252,7 @@ const API_URL="https://script.google.com/macros/s/AKfycbwTIuU1P4OQWkID8QzVuiJFdC
 
 const COUNTRIES=["Turkey","Uzbekistan","Iran","Egypt","Cambodia","Malaysia","Indonesia","Mongolia","Yemen","Ethiopia","Sri Lanka","China","Brazil","Syria","Pakistan"];
 const T={
-vi:{title:"Đề xuất nền tảng triển khai KPI Marketing theo thị trường",
+vi:{rTitle:"Kết quả duyệt theo quốc gia",rHint:"Chọn quốc gia để xem các đề xuất và kết quả duyệt. Audit duyệt trong Google Sheet, bấm “Tải lại” để cập nhật.",pickC:"Quốc gia",pickFirst:"Chọn một quốc gia ở trên để xem kết quả.",refPh:"VD: K7Q2M9XA4D",refGo:"Xem",refBad:"Thông tin không khớp danh sách nhân viên. Kiểm tra lại cách viết.",noneMine:"Quốc gia này chưa có đề xuất nào.",ver:n=>`Lần gửi thứ ${n}`,olderN:n=>`Xem ${n} bản cũ (đã có bản mới hơn)`,olderTag:"Bản cũ – đã có bản mới hơn",rcTitle:"Đã gửi thành công.",rcHint:"Theo dõi kết quả ở tab “Kết quả duyệt”, chọn quốc gia của bạn.",rcCopy:"Copy link kết quả",rcView:"Xem kết quả",title:"Đề xuất nền tảng triển khai KPI Marketing theo thị trường",
  lead:"Mặc định các KPI giữ nền tảng gốc của WG. Chỉ đề xuất đổi khi nền tảng gốc không phù hợp với thị trường của bạn, và ghi rõ lý do. Audit sẽ xét duyệt từng đề xuất.",
  tabForm:"Gửi đề xuất",tabResults:"Kết quả duyệt",
  h1:"Thông tin của bạn",fullName:"Họ và tên",namePh:"VD: Nguyễn Văn A",position:"Vị trí",country:"Quốc gia",single:"(chọn 1 nước cho mỗi lần gửi)",countryPh:"Quốc gia khác",add:"+ Thêm",
@@ -260,11 +266,11 @@ vi:{title:"Đề xuất nền tảng triển khai KPI Marketing theo thị trư�
  noDb:"Trang chưa được kết nối nơi lưu. Bấm “Copy” rồi nhắn cho Audit.",sending:"Đang gửi, vui lòng đợi vài giây…",sent:"Đã gửi. Theo dõi kết quả ở tab “Kết quả duyệt”.",
  sendErr:"Chưa gửi được, vui lòng thử lại. Nếu vẫn lỗi, bấm “Copy” rồi nhắn cho Audit.",
  copied:"Đã copy.",copyErr:"Trình duyệt chặn copy. Hãy bôi đen và copy thủ công.",
- rTitle:"Kết quả duyệt đề xuất",rHint:"Audit duyệt trong Google Sheet. Bấm “Tải lại” để cập nhật kết quả mới nhất.",refresh:"Tải lại",
+ refresh:"Tải lại",
  fStatus:"Trạng thái",fCountry:"Quốc gia",all:"Tất cả",none:"Chưa có đề xuất nào.",loading:"Đang tải…",loadErr:"Không tải được kết quả. Bấm “Tải lại”.",
- st:{pending:"Chờ duyệt",approved:"Duyệt đổi",info:"Cần bổ sung",rejected:"Không duyệt – giữ gốc"},keptAll:"Giữ nguyên toàn bộ nền tảng gốc.",keptList:l=>`Giữ nền tảng gốc: KPI ${l}`,reason:"Lý do",auditCmt:"Nhận xét của Audit",
+ st:{superseded:"Đã thay thế",pending:"Chờ duyệt",approved:"Duyệt đổi",info:"Cần bổ sung",rejected:"Không duyệt – giữ gốc"},keptAll:"Giữ nguyên toàn bộ nền tảng gốc.",keptList:l=>`Giữ nền tảng gốc: KPI ${l}`,reason:"Lý do",auditCmt:"Nhận xét của Audit",
  kpi:{offtrade:"KPI Off Trade",telegram:"KPI Telegram",slogan:"KPI Slogan",tb_company:"KPI Teambuilding – Công ty tổ chức",tb_leader:"KPI Teambuilding – Leader tổ chức",airdrop:"KPI Airdrop",cultural:"KPI Văn hóa (Cultural)",content:"KPI Content",tiktok:"KPI TikTok"}},
-en:{title:"Marketing KPI Platform Proposal by Market",
+en:{rTitle:"Review results by country",rHint:"Choose a country to see its proposals and review results. Audit reviews in Google Sheet; click “Reload” to update.",pickC:"Country",pickFirst:"Choose a country above to see results.",refPh:"e.g. K7Q2M9XA4D",refGo:"View",refBad:"Details do not match the staff list. Check the spelling.",noneMine:"No proposals for this country yet.",ver:n=>`Submission #${n}`,olderN:n=>`Show ${n} older version(s) (replaced by a newer one)`,olderTag:"Older version – replaced",rcTitle:"Submitted.",rcHint:"Track the result in the “Review results” tab by choosing your country.",rcCopy:"Copy result link",rcView:"View result",title:"Marketing KPI Platform Proposal by Market",
  lead:"By default every KPI keeps its WG baseline platform. Propose a change only if the baseline does not fit your market, and explain why. Audit reviews each proposal.",
  tabForm:"Submit proposal",tabResults:"Review results",
  h1:"Your details",fullName:"Full name",namePh:"e.g. John Smith",position:"Position",country:"Country",single:"(one country per submission)",countryPh:"Other country",add:"+ Add",
@@ -278,9 +284,9 @@ en:{title:"Marketing KPI Platform Proposal by Market",
  noDb:"Storage is not connected yet. Click “Copy” and message it to Audit.",sending:"Submitting, please wait a few seconds…",sent:"Submitted. Track the result in the “Review results” tab.",
  sendErr:"Could not submit, please try again. If it still fails, click “Copy” and message it to Audit.",
  copied:"Copied.",copyErr:"Copy was blocked. Select and copy manually.",
- rTitle:"Proposal review results",rHint:"Audit reviews in Google Sheet. Click “Reload” for the latest results.",refresh:"Reload",
+ refresh:"Reload",
  fStatus:"Status",fCountry:"Country",all:"All",none:"No proposals yet.",loading:"Loading…",loadErr:"Could not load results. Click “Reload”.",
- st:{pending:"Pending",approved:"Change approved",info:"More info needed",rejected:"Not approved – keep baseline"},keptAll:"All baseline platforms kept.",keptList:l=>`Baseline kept: KPI ${l}`,reason:"Reason",auditCmt:"Audit comment",
+ st:{superseded:"Superseded",pending:"Pending",approved:"Change approved",info:"More info needed",rejected:"Not approved – keep baseline"},keptAll:"All baseline platforms kept.",keptList:l=>`Baseline kept: KPI ${l}`,reason:"Reason",auditCmt:"Audit comment",
  kpi:{offtrade:"KPI Off Trade",telegram:"KPI Telegram",slogan:"KPI Slogan",tb_company:"KPI Teambuilding – Company-organized",tb_leader:"KPI Teambuilding – Leader-organized",airdrop:"KPI Airdrop",cultural:"KPI Cultural",content:"KPI Content",tiktok:"KPI TikTok"}}
 };
 const KPIS=[
@@ -290,7 +296,7 @@ const KPIS=[
 ];
 const GENERIC=["Facebook","TikTok","Instagram","YouTube","Telegram","WhatsApp"];
 const EXTRA={Iran:["Rubika","Eitaa","Aparat"],China:["WeChat","Douyin","Weibo"]};
-const STATUS={"Chờ duyệt":"pending","":"pending","Duyệt đổi":"approved","Cần bổ sung":"info","Không duyệt – giữ gốc":"rejected"};
+const STATUS={"Đã thay thế":"superseded","Chờ duyệt":"pending","":"pending","Duyệt đổi":"approved","Cần bổ sung":"info","Không duyệt – giữ gốc":"rejected"};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clean=v=>String(v||"").trim().replace(/\s+/g," ").replace(/^./,c=>c.toUpperCase()).slice(0,40);
@@ -299,7 +305,9 @@ let lang="vi";try{lang=localStorage.getItem("wgLang")||"vi";}catch(e){}
 const t=()=>T[lang];
 const kn=k=>t().kpi[k.id];
 let draft={who:"",role:"",country:"",custom:[],kpis:{}};
-let subs=[],fSt="all",fCo="All",loaded=false;
+let subs=[],loaded=false,rC="",rSt="all",counts={};
+function newRef(){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const a=new Uint32Array(10);crypto.getRandomValues(a);return [...a].map(x=>c[x%c.length]).join("");}
+const baseUrl=()=>location.href.split("#")[0];
 
 function save(){try{localStorage.setItem("wgPlat7",JSON.stringify(draft));}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem("wgPlat7")||"null");if(d&&d.kpis)draft=Object.assign(draft,d);}catch(e){}}
@@ -394,15 +402,13 @@ $("#submit").addEventListener("click",async()=>{
     if(bad.length){setMsg(msg,"err",t()[{other:"errOther",why:"errWhy",dup:"errDup"}[type]](bad.join(", ")));return;}}
   if(!API_URL){setMsg(msg,"err",t().noDb);return;}
   $("#submit").disabled=true;setMsg(msg,"",t().sending);
-  const name=draft.who.trim(),country=draft.country;
-  const ref=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const name=draft.who.trim(),country=draft.country;$("#receipt").innerHTML="";
+  const ref=newRef();
   try{
-    let before=new Set();try{const j0=await getJSON("?view=all");before=new Set(((j0&&j0.submissions)||[]).map(x=>x.id+"|"+x.country));}catch(e){}
     await fetch(API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({ref,name,role:draft.role,countries:[country],items:itemsFor()})});
-    let ok=false;for(let i=0;i<8&&!ok;i++){await sleep(1500);const j=await getJSON("?view=all");
-      ok=((j&&j.submissions)||[]).some(x=>String(x.id)===ref||(!before.has(x.id+"|"+x.country)&&x.country===country&&String(x.name).trim()===name));}
+    let ok=false;for(let i=0;i<8&&!ok;i++){await sleep(1500);const j=await getJSON("?ref="+ref);ok=((j&&j.submissions)||[]).length>0;}
     if(!ok)throw new Error("not found");
-    setMsg(msg,"good",t().sent);loadResults();
+    rC=country;setMsg(msg,"good",t().sent);showReceipt();
   }catch(e){setMsg(msg,"err",t().sendErr+" ["+((e&&e.message)||e)+"]");}
   $("#submit").disabled=false;
 });
@@ -410,40 +416,53 @@ $("#submit").addEventListener("click",async()=>{
 /* ---------- results (read-only) ---------- */
 const isChg=it=>String(it.changed).trim()==="Có";
 const stOf=it=>STATUS[String(it.result||"").trim()]||"pending";
+function showReceipt(){
+  $("#receipt").innerHTML=`<div class="receipt"><b>${esc(t().rcTitle)}</b><span class="who">${esc(t().rcHint)}</span>
+    <div class="row2"><button class="btn" type="button" id="rcView">${esc(t().rcView)}</button></div></div>`;
+  $("#rcView").addEventListener("click",()=>{show("results");try{history.replaceState(null,"","#results");}catch(e){}});
+  $("#receipt").scrollIntoView({behavior:"smooth",block:"center"});}
 async function loadResults(){
   if(!API_URL){renderResults();return;}
+  try{const j=await getJSON("?action=countries");counts=(j&&j.counts)||{};}catch(e){}
+  if(!rC){subs=[];loaded=true;renderResults();return;}
   $("#rList").innerHTML=`<div class="empty-state">${esc(t().loading)}</div>`;
-  try{const j=await getJSON("?view=all");subs=(j&&j.submissions)||[];loaded=true;renderResults();}
+  try{const j=await getJSON("?country="+encodeURIComponent(rC));subs=(j&&j.submissions)||[];loaded=true;renderResults();}
   catch(e){$("#rList").innerHTML=`<div class="empty-state">${esc(t().loadErr)}</div>`;}
 }
+$("#rCountry").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rC=b.dataset.v;rSt="all";loadResults();});
+$("#rStatus").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rSt=b.dataset.v;renderResults();});
 function renderResults(){
-  const cos=["All",...new Set(subs.map(s=>String(s.country)))];if(!cos.includes(fCo))fCo="All";
-  const sts=["all","pending","approved","info","rejected"];
-  $("#fStatus").innerHTML=sts.map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${fSt===v}">${esc(v==="all"?t().all:t().st[v])}</button>`).join("");
-  $("#fCountry").innerHTML=cos.map(c=>`<button type="button" class="chip" data-v="${esc(c)}" aria-pressed="${fCo===c}">${esc(c==="All"?t().all:c)}</button>`).join("");
+  const cs=[...new Set([...COUNTRIES,...Object.keys(counts)])];
+  $("#rCountry").innerHTML=cs.map(c=>`<button type="button" class="chip" data-v="${esc(c)}" aria-pressed="${rC===c}">${rC===c?"✓ ":""}${esc(c)}${counts[c]?` (${counts[c]})`:""}</button>`).join("");
+  $("#rStatus").innerHTML=["all","pending","approved","info","rejected"].map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${rSt===v}">${esc(v==="all"?t().all:t().st[v])}</button>`).join("");
+  $("#rStatus").parentElement.hidden=!rC;
   const box=$("#rList");
+  if(!rC){box.innerHTML=`<div class="empty-state">${esc(t().pickFirst)}</div>`;return;}
   if(!loaded){if(!API_URL)box.innerHTML=`<div class="empty-state">${esc(t().noDb)}</div>`;return;}
-  const L=subs.filter(s=>(fCo==="All"||s.country===fCo)&&(fSt==="all"||(s.items||[]).some(it=>isChg(it)&&stOf(it)===fSt)))
-    .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const pk=n=>String(n||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/gi,"d").toLowerCase().replace(/\s+/g," ").trim();
+  const groups={};subs.forEach(x=>{(groups[pk(x.name)+"|"+String(x.country).toLowerCase()]=groups[pk(x.name)+"|"+String(x.country).toLowerCase()]||[]).push(x);});
+  const G=Object.values(groups).map(v=>v.sort((a,b)=>String(b.at).localeCompare(String(a.at))))
+    .filter(v=>rSt==="all"||(v[0].items||[]).some(it=>isChg(it)&&stOf(it)===rSt))
+    .sort((a,b)=>String(b[0].at).localeCompare(String(a[0].at)));
   box.innerHTML="";
-  if(!L.length){box.innerHTML=`<div class="empty-state">${esc(t().none)}</div>`;return;}
-  L.forEach(s=>{
+  if(!G.length){box.innerHTML=`<div class="empty-state">${esc(t().noneMine)}</div>`;return;}
+  const cardHtml=(s,ver,old)=>{
     const items=(s.items||[]).slice().sort((a,b)=>a.no-b.no);
-    const chg=items.filter(isChg).filter(it=>fSt==="all"||stOf(it)===fSt);
+    const chg=items.filter(isChg).filter(it=>old||rSt==="all"||stOf(it)===rSt);
     const kept=items.filter(it=>!isChg(it)).map(it=>it.no);
-    const card=document.createElement("article");card.className="acard";
-    card.innerHTML=`<div class="ahead"><b>${esc(s.country)} · ${esc(s.name)}</b><span class="who">${esc(s.role||"")} · ${esc(String(s.at).slice(0,10))}</span></div>
-      ${chg.map(it=>{const k=KPIS.find(x=>x.no===Number(it.no));const st=stOf(it);const cls={approved:"ok",rejected:"bad",info:"warn",pending:""}[st];
+    return `<div class="ahead"><b>${esc(s.country)} · ${esc(s.name)}</b><span class="who">${esc(t().ver(ver))} · ${esc(s.role||"")} · ${esc(String(s.at).slice(0,10))} · ${esc(s.id)}</span></div>
+      ${chg.map(it=>{const k=KPIS.find(x=>x.no===Number(it.no));const st=old?"superseded":stOf(it);const cls={approved:"ok",rejected:"bad",info:"warn",pending:"",superseded:"sup"}[st];
         const lines=String(it.mapping||"").split(";").map(x=>x.trim()).filter(Boolean);
         return `<div class="arow"><div><div class="kno">KPI ${esc(it.no)}</div><div class="kname">${esc(k?kn(k):it.kpi)}</div>
           <div class="map" style="margin-top:6px">${lines.map(l=>{const [a,c]=l.split("→");const kp=/\(kept\)/.test(c||"");return `${esc((a||"").trim())} → <span class="${kp?"":"chg"}">${esc((c||"").replace("(kept)","").trim())}</span>`;}).join("<br>")}</div></div>
           <div><div class="rl">${esc(t().reason)}</div><div style="font-size:13.5px">${esc(it.reason||"—")}</div>${it.note?`<div class="who" style="margin-top:4px">${esc(it.note)}</div>`:""}</div>
-          <div><span class="pill ${cls}">${esc(t().st[st])}</span>${it.comment?`<div class="rl" style="margin-top:8px">${esc(t().auditCmt)}</div><div style="font-size:13.5px">${esc(it.comment)}</div>`:""}</div></div>`;}).join("")}
-      <div class="kept">${kept.length===items.length?esc(t().keptAll):kept.length?esc(t().keptList(kept.join(", "))):""}</div>`;
+          <div><span class="pill ${cls}">${esc(old?t().olderTag:t().st[st])}</span>${it.comment?`<div class="rl" style="margin-top:8px">${esc(t().auditCmt)}</div><div style="font-size:13.5px">${esc(it.comment)}</div>`:""}</div></div>`;}).join("")}
+      <div class="kept">${kept.length===items.length?esc(t().keptAll):kept.length?esc(t().keptList(kept.join(", "))):""}</div>`;};
+  G.forEach(v=>{
+    const n=v.length;const card=document.createElement("article");card.className="acard";
+    card.innerHTML=cardHtml(v[0],n,false)+(n>1?`<details class="older"><summary>${esc(t().olderN(n-1))}</summary>${v.slice(1).map((o,i)=>`<div class="acard">${cardHtml(o,n-1-i,true)}</div>`).join("")}</details>`:"");
     box.appendChild(card);});
 }
-$("#fStatus").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fSt=b.dataset.v;renderResults();});
-$("#fCountry").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fCo=b.dataset.v;renderResults();});
 $("#reload").addEventListener("click",loadResults);
 
 /* ---------- tabs ---------- */
